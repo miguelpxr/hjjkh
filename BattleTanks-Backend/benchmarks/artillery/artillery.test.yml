@@ -1,0 +1,30 @@
+config:
+  target: "http://localhost:5111"
+  phases:
+    - duration: 30
+      arrivalRate: 2
+      name: "Carga básica - validación inicial"
+  plugins:
+    publish-metrics:
+      - type: influxdb
+        host: localhost
+        port: 8086
+        prefix: "artillery_"
+        tags:
+          - "env:development"
+          - "test:activity1"
+
+scenarios:
+  - name: "Validar endpoints básicos"
+    flow:
+      - get:
+          url: "/api/room"
+          expect:
+            - statusCode: 200
+
+      - get:
+          url: "/weatherforecast"
+          expect:
+            - statusCode: 200
+
+      - think: 1

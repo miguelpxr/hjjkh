@@ -1,0 +1,49 @@
+config:
+  target: "http://localhost:5111"
+  phases:
+    - duration: 40
+      arrivalRate: 2
+      name: "Simular 50 clientes MQTT via REST"
+  plugins:
+    publish-metrics:
+      - type: influxdb
+        host: localhost
+        port: 8086
+        prefix: "artillery_mqtt_"
+        tags:
+          - "env:development"
+          - "test:activity2-mqtt"
+
+scenarios:
+  - name: "Flujo MQTT simulado: auth → sala → eventos"
+    flow:
+      - post:
+          url: "/api/auth/login"
+          headers:
+            Content-Type: "application/json"
+          json:
+            email: "mqtt_test@battletest.com"
+            password: "Test1234!"
+          capture:
+            - json: "$.token"
+              as: "authToken"
+          expect:
+            - statusCode: 200
+
+      - get:
+          url: "/api/room"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+
+      - think: 0.5
+
+      - get:
+          url: "/api/room"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          expect:
+            - statusCode: 200
+
+      - think: 0.5
